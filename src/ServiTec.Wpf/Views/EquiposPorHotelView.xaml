@@ -1,0 +1,137 @@
+<UserControl x:Class="ServiTec.Wpf.Views.EquiposPorHotelView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Encabezado y selector de hotel -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="Equipos por Hotel y Mantenimiento Preventivo"
+                           FontSize="22"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource TextPrimaryBrush}" />
+                <TextBlock Text="Inventario de equipos por hotel, calendario preventivo y control de taller"
+                           FontSize="12.5"
+                           Foreground="{StaticResource TextMutedBrush}" />
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Hotel:" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold" />
+                <ComboBox Width="230"
+                          ItemsSource="{Binding Hoteles}"
+                          SelectedItem="{Binding HotelSeleccionado}"
+                          DisplayMemberPath="Nombre"
+                          Margin="0,0,10,0" />
+                <Button Content="Recargar"
+                        Style="{StaticResource SecondaryButton}"
+                        Command="{Binding CargarCommand}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Info del contrato del hotel + banners -->
+        <StackPanel Grid.Row="1" Margin="0,0,0,10">
+            <Border Background="#E0F2FE" BorderBrush="#7DD3FC" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,0,6">
+                <TextBlock Foreground="#0C4A6E" FontWeight="SemiBold">
+                    <Run Text="Contrato activo: " />
+                    <Run Text="{Binding HotelSeleccionado.TipoContrato, Mode=OneWay}" />
+                    <Run Text="  |  Correo: " />
+                    <Run Text="{Binding HotelSeleccionado.CorreoContacto, Mode=OneWay}" />
+                    <Run Text="  |  Dirección: " />
+                    <Run Text="{Binding HotelSeleccionado.Direccion, Mode=OneWay}" />
+                </TextBlock>
+            </Border>
+
+            <Border Background="#DCFCE7" BorderBrush="#86EFAC" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,0,4"
+                    Visibility="{Binding MensajeEstado, Converter={StaticResource StringNotEmptyToVis}}">
+                <TextBlock Text="{Binding MensajeEstado}" Foreground="#166534" FontWeight="Medium" />
+            </Border>
+            <Border Background="#FEE2E2" BorderBrush="#FCA5A5" BorderThickness="1" CornerRadius="6" Padding="10,6"
+                    Visibility="{Binding MensajeError, Converter={StaticResource StringNotEmptyToVis}}">
+                <TextBlock Text="{Binding MensajeError}" Foreground="#991B1B" FontWeight="SemiBold" TextWrapping="Wrap" />
+            </Border>
+        </StackPanel>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.6*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Tabla de equipos -->
+            <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                <DataGrid ItemsSource="{Binding EquiposDelHotel}"
+                          SelectedItem="{Binding EquipoSeleccionado}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Serie" Binding="{Binding NumeroSerie}" Width="95" />
+                        <DataGridTextColumn Header="Tipo" Binding="{Binding TipoEquipo}" Width="130" />
+                        <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="95" />
+                        <DataGridTextColumn Header="Ubicación" Binding="{Binding UbicacionEnHotel}" Width="145" />
+                        <DataGridTextColumn Header="Próx. Mant." Binding="{Binding ProximoMantenimiento, StringFormat=dd/MM/yyyy}" Width="95" />
+                        <DataGridTextColumn Header="Trasladable" Binding="{Binding EsTrasladable, Converter={StaticResource BoolToSiNo}}" Width="82" />
+                        <DataGridTextColumn Header="En Taller" Binding="{Binding EnTaller, Converter={StaticResource BoolToSiNo}}" Width="72" />
+                        <DataGridTextColumn Header="Certif." Binding="{Binding CertificacionRequerida, TargetNullValue='—'}" Width="90" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Panel derecho: traslado taller y registro de equipo -->
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Detalle y Traslado al Taller" Style="{StaticResource SectionTitleText}" />
+                            <TextBlock Text="{Binding EquipoSeleccionado.ResumenTecnico, TargetNullValue='Seleccione un equipo'}"
+                                       TextWrapping="Wrap" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Medium" />
+
+                            <TextBlock Text="Motivo de traslado al taller" Style="{StaticResource FieldLabelText}" />
+                            <TextBox Text="{Binding MotivoTraslado, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <UniformGrid Columns="2" Margin="0,8,0,0">
+                                <Button Content="Trasladar al Taller"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Margin="0,0,4,0"
+                                        Command="{Binding TrasladarAlTallerCommand}" />
+                                <Button Content="Retornar al Hotel"
+                                        Style="{StaticResource SuccessButton}"
+                                        Margin="4,0,0,0"
+                                        Command="{Binding RetornarAlHotelCommand}" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Text="Registrar Nuevo Equipo en Hotel" Style="{StaticResource SectionTitleText}" />
+
+                            <TextBlock Text="Tipo de equipo" Style="{StaticResource FieldLabelText}" />
+                            <ComboBox ItemsSource="{Binding TiposEquipo}"
+                                      SelectedItem="{Binding NuevoTipoEquipo}" />
+
+                            <TextBlock Text="Número de serie" Style="{StaticResource FieldLabelText}" />
+                            <TextBox Text="{Binding NuevoNumeroSerie, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBlock Text="Marca" Style="{StaticResource FieldLabelText}" />
+                            <TextBox Text="{Binding NuevaMarca, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBlock Text="Ubicación en el hotel" Style="{StaticResource FieldLabelText}" />
+                            <TextBox Text="{Binding NuevaUbicacion, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBlock Text="Fecha de instalación" Style="{StaticResource FieldLabelText}" />
+                            <DatePicker SelectedDate="{Binding NuevaFechaInstalacion}" Margin="0,0,0,8" />
+
+                            <Button Content="Guardar Nuevo Equipo"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Command="{Binding RegistrarEquipoCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

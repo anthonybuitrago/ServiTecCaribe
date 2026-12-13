@@ -1,0 +1,224 @@
+<UserControl x:Class="ServiTec.Wpf.Views.OrdenesTrabajoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Encabezado y filtros -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="Gestión de Órdenes de Trabajo"
+                           FontSize="22"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource TextPrimaryBrush}" />
+                <TextBlock Text="Seguimiento de órdenes, asignación de técnicos y control de cierres"
+                           FontSize="12.5"
+                           Foreground="{StaticResource TextMutedBrush}" />
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Estado:" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold" />
+                <ComboBox Width="150"
+                          ItemsSource="{Binding FiltrosEstado}"
+                          SelectedItem="{Binding FiltroEstadoSeleccionado}"
+                          Margin="0,0,10,0" />
+                <Button Content="Actualizar"
+                        Style="{StaticResource SecondaryButton}"
+                        Command="{Binding CargarCommand}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Banners de estado / error -->
+        <StackPanel Grid.Row="1" Margin="0,0,0,10">
+            <Border Background="#DCFCE7" BorderBrush="#86EFAC" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,0,4"
+                    Visibility="{Binding MensajeEstado, Converter={StaticResource StringNotEmptyToVis}}">
+                <TextBlock Text="{Binding MensajeEstado}" Foreground="#166534" FontWeight="Medium" />
+            </Border>
+            <Border Background="#FEE2E2" BorderBrush="#FCA5A5" BorderThickness="1" CornerRadius="6" Padding="10,6"
+                    Visibility="{Binding MensajeError, Converter={StaticResource StringNotEmptyToVis}}">
+                <TextBlock Text="{Binding MensajeError}" Foreground="#991B1B" FontWeight="SemiBold" TextWrapping="Wrap" />
+            </Border>
+        </StackPanel>
+
+        <!-- Grilla principal + Panel lateral de acciones -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.55*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Tabla de órdenes -->
+            <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                <DataGrid ItemsSource="{Binding Ordenes}"
+                          SelectedItem="{Binding OrdenSeleccionada}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Código" Binding="{Binding Codigo}" Width="105" />
+                        <DataGridTextColumn Header="Hotel" Binding="{Binding HotelNombre}" Width="155" />
+                        <DataGridTextColumn Header="Equipo" Binding="{Binding EquipoSerie}" Width="95" />
+                        <DataGridTextColumn Header="Tipo" Binding="{Binding EquipoTipo}" Width="125" />
+                        <DataGridTemplateColumn Header="Prioridad" Width="85">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{Binding Prioridad, Converter={StaticResource PrioridadToBrush}}"
+                                            CornerRadius="4" Padding="6,2" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding Prioridad}" Foreground="White" FontSize="11" FontWeight="SemiBold" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Estado" Width="90">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{Binding Estado, Converter={StaticResource EstadoToBrush}}"
+                                            CornerRadius="4" Padding="6,2" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding Estado}" Foreground="White" FontSize="11" FontWeight="SemiBold" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Técnico" Binding="{Binding TecnicoNombre, TargetNullValue='Sin asignar'}" Width="125" />
+                        <DataGridTextColumn Header="Límite" Binding="{Binding FechaLimite, StringFormat=dd/MM/yyyy}" Width="88" />
+                        <DataGridTextColumn Header="Vencida" Binding="{Binding EstaVencida, Converter={StaticResource BoolToSiNo}}" Width="65" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Panel derecho: Nueva orden + Flujo de la orden seleccionada -->
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- Nueva Orden -->
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Nueva Orden de Trabajo" Style="{StaticResource SectionTitleText}" />
+                            <TextBlock Text="Equipo afectado" Style="{StaticResource FieldLabelText}" />
+                            <ComboBox ItemsSource="{Binding EquiposDisponibles}"
+                                      SelectedItem="{Binding EquipoParaNuevaOrden}"
+                                      DisplayMemberPath="ResumenTecnico" />
+
+                            <TextBlock Text="Descripción de la falla" Style="{StaticResource FieldLabelText}" />
+                            <TextBox Text="{Binding NuevaDescripcionFalla, UpdateSourceTrigger=PropertyChanged}"
+                                     Height="48" TextWrapping="Wrap" AcceptsReturn="True" />
+
+                            <TextBlock Text="Fecha límite de atención" Style="{StaticResource FieldLabelText}" />
+                            <DatePicker SelectedDate="{Binding NuevaFechaLimite}" Margin="0,0,0,10" />
+
+                            <Button Content="Crear Orden"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Command="{Binding CrearOrdenCommand}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Gestión de orden seleccionada -->
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Text="Atención de Orden Seleccionada" Style="{StaticResource SectionTitleText}" />
+
+                            <TextBlock Text="{Binding OrdenSeleccionada.Codigo, TargetNullValue='Seleccione una orden'}"
+                                       FontWeight="Bold" FontSize="14" Foreground="{StaticResource PrimaryBrush}" />
+                            <TextBlock Text="{Binding OrdenSeleccionada.DescripcionFalla}"
+                                       TextWrapping="Wrap" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,8" />
+
+                            <!-- Asignar técnico e iniciar -->
+                            <TextBlock Text="Técnico asignado" Style="{StaticResource FieldLabelText}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox Grid.Column="0"
+                                          ItemsSource="{Binding TecnicosActivos}"
+                                          SelectedItem="{Binding TecnicoParaAsignar}"
+                                          DisplayMemberPath="NombreCompleto" />
+                                <Button Grid.Column="2"
+                                        Content="Asignar"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Command="{Binding AsignarTecnicoCommand}" />
+                            </Grid>
+
+                            <Button Content="Iniciar Trabajo"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Margin="0,8,0,0"
+                                    Command="{Binding IniciarTrabajoCommand}" />
+
+                            <!-- Temperatura (solo si cámara frigorífica) -->
+                            <Border Background="#F0F9FF" BorderBrush="#BAE6FD" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,10,0,0"
+                                    Visibility="{Binding OrdenSeleccionada.EquipoRegistraTemperatura, FallbackValue=Collapsed, Converter={StaticResource BoolToVis}}">
+                                <StackPanel>
+                                    <TextBlock Text="Control obligatorio de cámara frigorífica (°C)" FontWeight="SemiBold" FontSize="12" Foreground="#0369A1" />
+                                    <Grid Margin="0,6,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Grid.Column="0" Text="{Binding TemperaturaVisitaC, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Grid.Column="2"
+                                                Content="Registrar °C"
+                                                Style="{StaticResource PrimaryButton}"
+                                                Command="{Binding RegistrarTemperaturaCommand}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Repuestos -->
+                            <TextBlock Text="Agregar repuesto usado" Style="{StaticResource FieldLabelText}" Margin="0,12,0,2" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="55" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox Grid.Column="0"
+                                          ItemsSource="{Binding RepuestosDisponibles}"
+                                          SelectedItem="{Binding RepuestoParaAgregar}"
+                                          DisplayMemberPath="Nombre" />
+                                <TextBox Grid.Column="2" Text="{Binding CantidadRepuesto, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button Grid.Column="4"
+                                        Content="+ Agregar"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding AgregarRepuestoCommand}" />
+                            </Grid>
+
+                            <ItemsControl ItemsSource="{Binding OrdenSeleccionada.RepuestosUsados}" Margin="0,6,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock FontSize="11.5" Foreground="{StaticResource TextMutedBrush}">
+                                            <Run Text="• " />
+                                            <Run Text="{Binding NombreRepuesto, Mode=OneWay}" />
+                                            <Run Text=" x" />
+                                            <Run Text="{Binding Cantidad, Mode=OneWay}" />
+                                            <Run Text=" ($" />
+                                            <Run Text="{Binding Subtotal, Mode=OneWay, StringFormat=N2}" />
+                                            <Run Text=")" />
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Cierre -->
+                            <TextBlock Text="Horas trabajadas para cierre" Style="{StaticResource FieldLabelText}" Margin="0,12,0,2" />
+                            <TextBox Text="{Binding HorasParaCerrar, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBlock Text="Observaciones de cierre" Style="{StaticResource FieldLabelText}" />
+                            <TextBox Text="{Binding ObservacionesParaCerrar, UpdateSourceTrigger=PropertyChanged}"
+                                     Height="48" TextWrapping="Wrap" AcceptsReturn="True" />
+
+                            <Button Content="Cerrar Orden"
+                                    Style="{StaticResource SuccessButton}"
+                                    Margin="0,10,0,0"
+                                    Command="{Binding CerrarOrdenCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

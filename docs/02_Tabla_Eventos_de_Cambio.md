@@ -1,0 +1,19 @@
+# Tabla de Eventos de Cambio — ServiTec Caribe (INF033)
+
+Un buen diseño se mide por cuántas clases hay que tocar cuando el negocio cambia. A continuación se detalla el impacto exacto de cada uno de los seis eventos sobre **nuestra propia solución** (`ServiTec.Domain`, `ServiTec.Application`, `ServiTec.Infrastructure`, `ServiTec.ViewModels` y `ServiTec.Wpf`):
+
+| # | Evento de cambio | Clases que se modifican | Clases que se crean | Principio o patrón que absorbe el cambio |
+|---|---|---|---|---|
+| **1** | Se incorpora un nuevo tipo de equipo: dron de inspección, trasladable y sin certificación | • `TipoEquipoCatalogo` (en `CoreDtos.cs`) para exponerlo en UI<br>• `EquipoConfiguration` (en `EntityConfigurations.cs`) para registrar el valor del discriminador TPH<br>• `EquipoService.CrearAsync` (rama de fábrica) + nueva migración EF Core | • `DronInspeccion` (`: Equipo, ITrasladable`) en `ServiTec.Domain`<br>• (Opcional) regla de prioridad si requiere prioridad propia | **LSP + ISP + Herencia polimórfica (`Equipo` + `ITrasladable`)** |
+| **2** | Nueva regla: hoteles Premium con calderas tienen prioridad crítica | • `ApplicationServiceCollectionExtensions` (1 línea de registro DI)<br>*(Cero cambios en `EvaluadorPrioridad`, `OrdenTrabajoService`, `OrdenTrabajo` ni ViewModels)* | • `ReglaCalderaHotelPremiumCritica` (`: IReglaPrioridad`) en `ServiTec.Application/Prioridades/Reglas` | **OCP (Abierto/Cerrado) + Patrón Strategy (`IReglaPrioridad`)** |
+| **3** | Migración de SQLite a SQL Server | • `InfrastructureServiceCollectionExtensions` (`UseSqlite` → `UseSqlServer`)<br>• `DesignTimeDbContextFactory` y regeneración de migraciones<br>• `ReporteAdoNetService` (`SqliteConnection` → `SqlConnection`)<br>• `App.xaml.cs` (cadena de conexión) | • Ninguna clase de negocio, dominio o ViewModel | **DIP (Inversión de Dependencias) + Encapsulamiento de persistencia en `ServiTec.Infrastructure`** |
+| **4** | Aplicación móvil para los técnicos | • Ninguna clase de `ServiTec.Domain`, `ServiTec.Application` ni `ServiTec.ViewModels` | • Nuevo proyecto UI móvil (ej. `ServiTec.Mobile` en .NET MAUI) con sus vistas XAML móviles y su Composition Root (`MauiProgram.cs`) | **Separación por capas + MVVM puro (`CommunityToolkit.Mvvm` sin referencias a WPF) + DIP** |
+| **5** | Al cerrar una orden también debe registrarse una auditoría | • `InfrastructureServiceCollectionExtensions` / `ApplicationServiceCollectionExtensions` (1 línea de registro DI del nuevo observador) y `ServiTecDbContext` si persiste en tabla nueva<br>*(Cero cambios en `OrdenTrabajoService.CerrarOrdenAsync`)* | • `AuditoriaCierreObserver` (`: IObservadorCierreOrden`)<br>• (Si persiste en BD) entidad `RegistroAuditoria` y su `IAuditoriaService` | **OCP + Patrón Observer (`IObservadorCierreOrden` + `OrdenCerradaEvento`)** |
+| **6** | El volumen pasa de 500 a 50 000 órdenes por año | • Ajustes localizados en `OrdenTrabajoService.ObtenerTodasAsync` y vistas/ViewModels de órdenes para añadir paginación (`Skip`/`Take`) si se muestran listados completos<br>• Opcional: `.Take(N)` en `ReporteEfCoreService.ObtenerEquiposConMasFallasAsync` | • Ninguna clase arquitectónica nueva (los índices en `OrdenTrabajoConfiguration` y la agregación LINQ en BD ya existen) | **Ejecución diferida LINQ en BD (`IQueryable` + `.AsNoTracking()`) + Índices compuestos EF Core + `IDbContextFactory` por operación** |
+
+---
+
+## Notas clave de impacto
+
+- **Cero cascada hacia el Dominio y la UI**: En los eventos 2, 3, 5 y 6 el modelo de dominio (`ServiTec.Domain`) permanece **intacto**. En el evento 4 la capa de presentación de escritorio ni las capas internas cambian.
+- **Trazabilidad directa**: La prueba `SolidAndPatternsTests.EvaluadorPrioridad_StrategyOCP_PermiteAgregarNuevaReglaSinModificarExistentes` verifica en código el **Evento #2**, y `PersistenceAndReportsTests.ReportesLinq_GeneranSqlConGroupBySumCountYWhereEnSqlite` verifica la base técnica del **Evento #6**.

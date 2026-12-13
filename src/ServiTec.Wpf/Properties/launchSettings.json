@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "ServiTec.Wpf": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ROOT": "C:\\Program Files\\dotnet"
+      }
+    }
+  }
+}

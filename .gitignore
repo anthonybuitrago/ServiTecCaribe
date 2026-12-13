@@ -1,0 +1,22 @@
+# Visual Studio / .NET
+.vs/
+bin/
+obj/
+out/
+TestResults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.nupkg
+*.snupkg
+
+# Local SQLite runtime databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# OS files
+Thumbs.db
+.DS_Store
