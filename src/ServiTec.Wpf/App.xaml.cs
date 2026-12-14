@@ -8,6 +8,7 @@ using ServiTec.ViewModels;
 
 namespace ServiTec.Wpf;
 
+// TODO: [31 - BLOQUE B/F] INYECCION DE DEPENDENCIAS (Composition Root): registra Application, Infrastructure, ViewModels y MainWindow.
 public partial class App : System.Windows.Application
 {
     private ServiceProvider? _serviceProvider;

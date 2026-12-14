@@ -2,6 +2,7 @@ using ServiTec.Domain.Exceptions;
 
 namespace ServiTec.Domain.Entities.Equipos;
 
+// TODO: [10 - BLOQUE A] DOMINIO - PlantaElectrica: hereda solo Equipo (no implementa traslado, temperatura ni certificacion).
 public class PlantaElectrica : Equipo
 {
     protected PlantaElectrica()

@@ -67,6 +67,7 @@ public class OrdenTrabajo
     public bool EstaVencida(DateTime fechaCorte)
         => Estado != EstadoOrden.Cerrada && FechaLimite < fechaCorte;
 
+    // TODO: [11 - BLOQUE A] DOMINIO - OrdenTrabajo: estados (Abierta->Asignada->EnProceso->Cerrada) y validacion de certificacion vigente al asignar.
     public void AsignarTecnico(Tecnico tecnico, DateTime fechaAsignacion)
     {
         ArgumentNullException.ThrowIfNull(tecnico);
@@ -136,6 +137,7 @@ public class OrdenTrabajo
         }
     }
 
+    // TODO: [12 - BLOQUE A] DOMINIO - OrdenTrabajo.Cerrar: exige horas trabajadas y temperatura obligatoria en camaras frigorificas.
     public void Cerrar(decimal horasTrabajadas, string observaciones, DateTime fechaCierre)
     {
         if (Estado != EstadoOrden.EnProceso)

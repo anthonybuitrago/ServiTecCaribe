@@ -10,6 +10,7 @@ using Xunit.Abstractions;
 
 namespace ServiTec.Tests;
 
+// TODO: [33 - PRUEBAS] PRUEBAS XUNIT: verifica migraciones, SQL generado en SQLite, paridad EF Core vs ADO.NET y concurrencia de DbContextFactory.
 public class PersistenceAndReportsTests : IDisposable
 {
     private readonly string _dbPath;

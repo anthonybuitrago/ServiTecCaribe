@@ -5,6 +5,7 @@ namespace ServiTec.Domain.Entities.Equipos;
 /// <summary>
 /// Clase base abstracta para todo equipo técnico mantenido por ServiTec Caribe.
 /// </summary>
+// TODO: [02 - BLOQUE A] DOMINIO - Clase base abstracta Equipo: metodo abstract CalcularFechaDesde (mantenimiento preventivo) y virtual ObtenerResumenTecnico.
 public abstract class Equipo
 {
     protected Equipo()

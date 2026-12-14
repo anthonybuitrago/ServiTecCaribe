@@ -4,6 +4,7 @@ using ServiTec.Domain.Entities.Equipos;
 
 namespace ServiTec.Infrastructure.Persistence;
 
+// TODO: [19 - BLOQUE D] ENTITY FRAMEWORK CORE: ServiTecDbContext (unica capa que conoce EF Core y SQLite).
 public class ServiTecDbContext : DbContext
 {
     public ServiTecDbContext(DbContextOptions<ServiTecDbContext> options) : base(options)

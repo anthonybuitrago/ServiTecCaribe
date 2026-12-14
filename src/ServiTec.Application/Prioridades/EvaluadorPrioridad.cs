@@ -6,6 +6,7 @@ namespace ServiTec.Application.Prioridades;
 /// <summary>
 /// Contexto del patrón Strategy que evalúa reglas ordenadas por precedencia sin condicionales rígidos.
 /// </summary>
+// TODO: [14 - BLOQUE B/C] PATRON STRATEGY: EvaluadorPrioridad evalua reglas por Precedencia sin switch gigante.
 public class EvaluadorPrioridad : IEvaluadorPrioridad
 {
     private readonly IReadOnlyList<IReglaPrioridad> _reglasOrdenadas;

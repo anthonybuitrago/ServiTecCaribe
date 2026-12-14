@@ -4,6 +4,7 @@ using ServiTec.Domain.Enums;
 
 namespace ServiTec.Application.Interfaces;
 
+// TODO: [18 - BLOQUE B/C] PATRON REPOSITORY/SERVICIOS + DIP/ISP: contratos de acceso a datos desacoplados de EF Core y SQLite.
 public interface IHotelService
 {
     Task<IReadOnlyList<HotelDto>> ObtenerTodosAsync(CancellationToken ct = default);

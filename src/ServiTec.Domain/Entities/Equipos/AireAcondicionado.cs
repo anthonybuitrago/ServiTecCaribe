@@ -3,6 +3,7 @@ using ServiTec.Domain.Interfaces;
 
 namespace ServiTec.Domain.Entities.Equipos;
 
+// TODO: [06 - BLOQUE A] DOMINIO - AireAcondicionado: hereda Equipo e implementa ITrasladable (calculo preventivo propio).
 public class AireAcondicionado : Equipo, ITrasladable
 {
     protected AireAcondicionado()

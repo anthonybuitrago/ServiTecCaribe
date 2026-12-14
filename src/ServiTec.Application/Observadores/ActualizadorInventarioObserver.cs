@@ -2,6 +2,7 @@ using ServiTec.Application.Interfaces;
 
 namespace ServiTec.Application.Observadores;
 
+// TODO: [16 - BLOQUE C] PATRON OBSERVER (1/2): ActualizadorInventarioObserver descuenta repuestos usados al cerrar orden.
 public sealed class ActualizadorInventarioObserver : IObservadorCierreOrden
 {
     private readonly IRepuestoService _repuestoService;

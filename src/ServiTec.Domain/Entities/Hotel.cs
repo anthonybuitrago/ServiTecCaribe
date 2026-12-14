@@ -5,6 +5,7 @@ using ServiTec.Domain.Exceptions;
 
 namespace ServiTec.Domain.Entities;
 
+// TODO: [01 - BLOQUE A] DOMINIO - Hotel: encapsulamiento (private set), contrato (Basico/Premium/GarantiaFabrica) y validaciones.
 public class Hotel
 {
     private readonly List<Equipo> _equipos = [];

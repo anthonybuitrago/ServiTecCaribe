@@ -7,6 +7,7 @@ using ServiTec.Domain.Enums;
 
 namespace ServiTec.ViewModels;
 
+// TODO: [30 - BLOQUE F] MVVM (CommunityToolkit.Mvvm 8.4.2): ObservableObject, [ObservableProperty], [RelayCommand], partial, async y sin WPF (reutilizable en movil).
 public partial class OrdenesViewModel : ObservableObject
 {
     private readonly IOrdenTrabajoService _ordenService;

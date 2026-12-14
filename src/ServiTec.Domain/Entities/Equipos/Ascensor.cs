@@ -3,6 +3,7 @@ using ServiTec.Domain.Interfaces;
 
 namespace ServiTec.Domain.Entities.Equipos;
 
+// TODO: [08 - BLOQUE A] DOMINIO - Ascensor: hereda Equipo e implementa IRequiereCertificacion ("ASCENSORES").
 public class Ascensor : Equipo, IRequiereCertificacion
 {
     public const string CertificacionAscensores = "ASCENSORES";

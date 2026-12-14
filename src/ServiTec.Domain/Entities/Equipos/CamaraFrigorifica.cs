@@ -3,6 +3,7 @@ using ServiTec.Domain.Interfaces;
 
 namespace ServiTec.Domain.Entities.Equipos;
 
+// TODO: [07 - BLOQUE A] DOMINIO - CamaraFrigorifica: hereda Equipo e implementa IRegistraTemperatura.
 public class CamaraFrigorifica : Equipo, IRegistraTemperatura
 {
     protected CamaraFrigorifica()

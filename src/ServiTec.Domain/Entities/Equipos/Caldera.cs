@@ -3,6 +3,7 @@ using ServiTec.Domain.Interfaces;
 
 namespace ServiTec.Domain.Entities.Equipos;
 
+// TODO: [09 - BLOQUE A] DOMINIO - Caldera: hereda Equipo e implementa IRequiereCertificacion ("CALDERAS").
 public class Caldera : Equipo, IRequiereCertificacion
 {
     public const string CertificacionCalderas = "CALDERAS";

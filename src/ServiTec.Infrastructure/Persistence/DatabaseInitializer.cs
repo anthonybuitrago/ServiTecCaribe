@@ -19,6 +19,7 @@ public sealed class DatabaseInitializer
         _evaluadorPrioridad = evaluadorPrioridad;
     }
 
+    // TODO: [22 - BLOQUE D] MIGRACIONES EF CORE: MigrateAsync() crea SQLite por migraciones + datos semilla.
     public async Task InitializeAndSeedAsync(CancellationToken ct = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct);

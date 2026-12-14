@@ -11,6 +11,7 @@ using ServiTec.Infrastructure.Persistence;
 
 namespace ServiTec.Infrastructure.Services;
 
+// TODO: [23 - BLOQUE C/D] PATRON FACTORY (IDbContextFactory): ciclo de vida corto del DbContext por operacion + lectura AsNoTracking().
 public sealed class OrdenTrabajoService : IOrdenTrabajoService
 {
     private readonly IDbContextFactory<ServiTecDbContext> _dbFactory;
@@ -181,6 +182,7 @@ public sealed class OrdenTrabajoService : IOrdenTrabajoService
         }
 
         // Notificar a los observadores desacoplados fuera del ciclo de vida del DbContext de la orden
+        // TODO: [24 - BLOQUE C] DISPARO DE OBSERVERS: CerrarOrdenAsync publica OrdenCerradaEvento a todos los IObservadorCierreOrden.
         foreach (IObservadorCierreOrden observador in _observadoresCierre)
         {
             await observador.AlCerrarOrdenAsync(evento, ct);

@@ -5,6 +5,7 @@ using ServiTec.Domain.Enums;
 
 namespace ServiTec.Infrastructure.Services;
 
+// TODO: [29 - BLOQUE D] REPORTE ADO.NET: Costo de repuestos por hotel con SqliteConnection, SqliteCommand parametrizado y SqliteDataReader.
 public sealed class ReporteAdoNetService : IReporteAdoNetService
 {
     private readonly string _connectionString;

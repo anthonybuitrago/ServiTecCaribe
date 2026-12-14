@@ -28,6 +28,7 @@ public sealed class HotelConfiguration : IEntityTypeConfiguration<Hotel>
     }
 }
 
+// TODO: [20 - BLOQUE D] EF CORE TPH: estrategia Table-Per-Hierarchy (discriminador TipoEquipo) y configuracion Fluent API.
 public sealed class EquipoConfiguration : IEntityTypeConfiguration<Equipo>
 {
     public void Configure(EntityTypeBuilder<Equipo> builder)
@@ -112,6 +113,7 @@ public sealed class RepuestoConfiguration : IEntityTypeConfiguration<Repuesto>
     }
 }
 
+// TODO: [21 - BLOQUE D/E] EF CORE INDICES: indices compuestos para escalar reportes a 50,000 ordenes.
 public sealed class OrdenTrabajoConfiguration : IEntityTypeConfiguration<OrdenTrabajo>
 {
     public void Configure(EntityTypeBuilder<OrdenTrabajo> builder)

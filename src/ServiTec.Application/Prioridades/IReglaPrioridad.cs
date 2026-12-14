@@ -6,6 +6,7 @@ namespace ServiTec.Application.Prioridades;
 /// <summary>
 /// Estrategia individual para determinar la prioridad de una orden de trabajo.
 /// </summary>
+// TODO: [13 - BLOQUE B/C] PATRON STRATEGY + OCP: interfaz IReglaPrioridad para agregar reglas de prioridad sin modificar codigo existente.
 public interface IReglaPrioridad
 {
     int Precedencia { get; }

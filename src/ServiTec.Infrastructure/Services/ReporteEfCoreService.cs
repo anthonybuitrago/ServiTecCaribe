@@ -18,6 +18,7 @@ public sealed class ReporteEfCoreService : IReporteService
     /// <summary>
     /// Reporte 1: Horas trabajadas por técnico en órdenes cerradas (filtro, GROUP BY, SUM y ORDER BY en SQLite).
     /// </summary>
+    // TODO: [25 - BLOQUE E] REPORTE LINQ 1/4: Horas trabajadas por tecnico (AsNoTracking, GROUP BY y SUM en SQLite).
     public async Task<IReadOnlyList<HorasPorTecnicoDto>> ObtenerHorasPorTecnicoAsync(CancellationToken ct = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
@@ -56,6 +57,7 @@ public sealed class ReporteEfCoreService : IReporteService
     /// <summary>
     /// Reporte 2: Equipos con más fallas registradas (GROUP BY, COUNT, MAX y ORDER BY en SQLite).
     /// </summary>
+    // TODO: [26 - BLOQUE E] REPORTE LINQ 2/4: Equipos con mas fallas (GROUP BY, COUNT y MAX en SQLite).
     public async Task<IReadOnlyList<EquipoFallasDto>> ObtenerEquiposConMasFallasAsync(CancellationToken ct = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
@@ -99,6 +101,7 @@ public sealed class ReporteEfCoreService : IReporteService
     /// <summary>
     /// Reporte 3: Costo total de repuestos por hotel en órdenes cerradas (JOIN, GROUP BY, SUM y ORDER BY en SQLite).
     /// </summary>
+    // TODO: [27 - BLOQUE D/E] REPORTE LINQ 3/4 (EF CORE): Costo de repuestos por hotel en SQLite (comparar con ReporteAdoNetService).
     public async Task<IReadOnlyList<CostoRepuestosHotelDto>> ObtenerCostoRepuestosPorHotelAsync(CancellationToken ct = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
@@ -139,6 +142,7 @@ public sealed class ReporteEfCoreService : IReporteService
     /// <summary>
     /// Reporte 4: Órdenes vencidas activas (WHERE Estado != Cerrada AND FechaLimite &lt; corte y ORDER BY en SQLite).
     /// </summary>
+    // TODO: [28 - BLOQUE E] REPORTE LINQ 4/4: Ordenes vencidas (WHERE Estado != Cerrada y FechaLimite < corte en SQLite).
     public async Task<IReadOnlyList<OrdenVencidaDto>> ObtenerOrdenesVencidasAsync(
         DateTime? fechaCorte = null,
         CancellationToken ct = default)
